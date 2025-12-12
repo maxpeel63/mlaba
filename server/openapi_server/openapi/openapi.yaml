@@ -1,0 +1,117 @@
+openapi: 3.0.0
+info:
+  description: API для системы управления задачами
+  title: Task Manager API
+  version: 1.0.0
+servers:
+- url: http://localhost:8080/api
+paths:
+  /tasks:
+    get:
+      operationId: get_tasks
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Task"
+                type: array
+          description: Успешный ответ
+      summary: Получить список задач
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+    post:
+      operationId: create_task
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskCreation"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+          description: Задача создана
+      summary: Создать новую задачу
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+components:
+  schemas:
+    Task:
+      example:
+        description: "Молоко, хлеб, яйца"
+        id: 1
+        assignee:
+          id: 0
+          email: email
+          username: username
+        title: Купить продукты
+        status: NEW
+      properties:
+        id:
+          example: 1
+          format: int64
+          title: id
+          type: integer
+        title:
+          example: Купить продукты
+          title: title
+          type: string
+        description:
+          example: "Молоко, хлеб, яйца"
+          title: description
+          type: string
+        status:
+          default: NEW
+          enum:
+          - NEW
+          - IN_PROGRESS
+          - DONE
+          title: status
+          type: string
+        assignee:
+          $ref: "#/components/schemas/User"
+      required:
+      - status
+      - title
+      title: Task
+      type: object
+    TaskCreation:
+      allOf:
+      - $ref: "#/components/schemas/Task"
+      - properties:
+          id:
+            readOnly: true
+          status:
+            readOnly: true
+      example:
+        description: "Молоко, хлеб, яйца"
+        id: ""
+        assignee:
+          id: 0
+          email: email
+          username: username
+        title: Купить продукты
+        status: ""
+      title: TaskCreation
+    User:
+      example:
+        id: 0
+        email: email
+        username: username
+      properties:
+        id:
+          format: int64
+          title: id
+          type: integer
+        username:
+          title: username
+          type: string
+        email:
+          format: email
+          title: email
+          type: string
+      title: User
+      type: object
